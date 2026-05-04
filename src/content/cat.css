@@ -1,0 +1,117 @@
+.wrc-wrapper {
+  position: fixed;
+  z-index: 2147483647;
+  width: 80px;
+  height: 80px;
+  pointer-events: auto;
+  user-select: none;
+  cursor: grab;
+  will-change: transform;
+}
+
+.wrc-wrapper:active {
+  cursor: grabbing;
+}
+
+/* Direction flip applied to this wrapper — separate from animation */
+.wrc-flip {
+  width: 80px;
+  height: 80px;
+  transform-origin: center bottom;
+}
+
+.wrc-flip.facing-left {
+  transform: scaleX(-1);
+}
+
+.wrc-image {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  display: block;
+  transform-origin: center bottom;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* --- Action animations --- */
+.wrc-image.action-idle {
+  animation: wrc-idle-breathe 2s ease-in-out infinite;
+}
+
+.wrc-image.action-walk {
+  animation: wrc-walk-bob 0.4s ease-in-out infinite;
+}
+
+.wrc-image.action-sleep {
+  animation: wrc-sleep-tilt 3s ease-in-out infinite;
+}
+
+.wrc-image.action-chase {
+  animation: wrc-chase-lean 0.3s ease-in-out infinite;
+}
+
+.wrc-image.action-run {
+  animation: wrc-run-dash 0.2s ease-in-out infinite;
+}
+
+/* --- Keyframes --- */
+@keyframes wrc-idle-breathe {
+  0%, 100% { transform: scaleY(1) translateY(0px); }
+  50%       { transform: scaleY(0.95) translateY(3px); }
+}
+
+@keyframes wrc-walk-bob {
+  0%, 100% { transform: translateY(0px) rotate(-2deg); }
+  25%       { transform: translateY(-8px) rotate(2deg); }
+  75%       { transform: translateY(-4px) rotate(-1deg); }
+}
+
+@keyframes wrc-sleep-tilt {
+  0%, 100% { transform: rotate(-12deg) translateY(4px); }
+  50%       { transform: rotate(-16deg) translateY(7px); }
+}
+
+@keyframes wrc-chase-lean {
+  0%, 100% { transform: rotate(-10deg) scaleX(1.08); }
+  50%       { transform: rotate(-7deg) scaleX(1.12); }
+}
+
+@keyframes wrc-run-dash {
+  0%, 100% { transform: rotate(-18deg) scaleX(1.14) translateY(0px); }
+  50%       { transform: rotate(-13deg) scaleX(1.20) translateY(-7px); }
+}
+
+/* --- Effects --- */
+.wrc-heart {
+  position: absolute;
+  top: -32px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 22px;
+  pointer-events: none;
+  animation: wrc-float-out 0.8s ease-out forwards;
+}
+
+.wrc-zzz {
+  position: absolute;
+  top: -24px;
+  left: 58%;
+  font-size: 13px;
+  pointer-events: none;
+  animation: wrc-zzz-pulse 3s ease-in-out infinite;
+  color: #888;
+  font-weight: bold;
+}
+
+@keyframes wrc-float-out {
+  0%   { opacity: 1; transform: translateX(-50%) translateY(0); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-28px); }
+}
+
+@keyframes wrc-zzz-pulse {
+  0%   { opacity: 0; transform: translateY(0) scale(0.7); }
+  30%  { opacity: 1; transform: translateY(-6px) scale(1); }
+  70%  { opacity: 1; transform: translateY(-12px) scale(1.1); }
+  100% { opacity: 0; transform: translateY(-18px) scale(0.9); }
+}

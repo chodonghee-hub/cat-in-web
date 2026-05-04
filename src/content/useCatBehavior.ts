@@ -1,0 +1,235 @@
+import { useState, useEffect, useRef, useCallback } from 'react';
+import type { CatAction, Direction, Position, CatSettings } from '../types';
+import { BASE_SPEED, WALL_MARGIN, CHASE_TRIGGER_DIST, CAT_SIZE, STATE_TIMEOUTS } from '../types';
+
+interface BehaviorState {
+  action: CatAction;
+  position: Position;
+  direction: Direction;
+  target: Position | null;
+  showZzz: boolean;
+  showHeart: boolean;
+}
+
+function getViewport() {
+  return {
+    w: document.documentElement.clientWidth,
+    h: document.documentElement.clientHeight,
+  };
+}
+
+function clampPos(x: number, y: number): Position {
+  const { w, h } = getViewport();
+  return {
+    x: Math.max(WALL_MARGIN, Math.min(w - WALL_MARGIN - CAT_SIZE, x)),
+    y: Math.max(WALL_MARGIN, Math.min(h - WALL_MARGIN - CAT_SIZE, y)),
+  };
+}
+
+function randomTarget(): Position {
+  const { w, h } = getViewport();
+  return clampPos(
+    WALL_MARGIN + Math.random() * (w - WALL_MARGIN * 2 - CAT_SIZE),
+    WALL_MARGIN + Math.random() * (h - WALL_MARGIN * 2 - CAT_SIZE),
+  );
+}
+
+export function useCatBehavior(settings: CatSettings) {
+  const { w, h } = getViewport();
+  const [state, setState] = useState<BehaviorState>({
+    action: 'IDLE',
+    position: { x: w / 2, y: h / 2 },
+    direction: 'RIGHT',
+    target: null,
+    showZzz: false,
+    showHeart: false,
+  });
+
+  const stateRef = useRef(state);
+  const mouseRef = useRef<Position>({ x: -9999, y: -9999 });
+  const isDraggingRef = useRef(false);
+  const settingsRef = useRef(settings);
+  const walkTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sleepTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const runTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const heartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rafRef = useRef<number>(0);
+  const lastTimeRef = useRef<number>(0);
+
+  useEffect(() => { stateRef.current = state; }, [state]);
+  useEffect(() => { settingsRef.current = settings; }, [settings]);
+
+  const clearIdleTimers = useCallback(() => {
+    if (walkTimerRef.current) { clearTimeout(walkTimerRef.current); walkTimerRef.current = null; }
+    if (sleepTimerRef.current) { clearTimeout(sleepTimerRef.current); sleepTimerRef.current = null; }
+  }, []);
+
+  const enterIdle = useCallback(() => {
+    clearIdleTimers();
+
+    walkTimerRef.current = setTimeout(() => {
+      if (stateRef.current.action !== 'IDLE') return;
+      const target = randomTarget();
+      const direction: Direction = target.x > stateRef.current.position.x ? 'RIGHT' : 'LEFT';
+      setState((prev) => ({ ...prev, action: 'WALK', target, direction }));
+    }, STATE_TIMEOUTS.IDLE_TO_WALK_MIN + Math.random() * (STATE_TIMEOUTS.IDLE_TO_WALK_MAX - STATE_TIMEOUTS.IDLE_TO_WALK_MIN));
+
+    sleepTimerRef.current = setTimeout(() => {
+      if (stateRef.current.action !== 'IDLE') return;
+      setState((prev) => ({ ...prev, action: 'SLEEP', showZzz: true }));
+    }, STATE_TIMEOUTS.IDLE_TO_SLEEP);
+  }, [clearIdleTimers]);
+
+  // Boot
+  useEffect(() => {
+    enterIdle();
+    return () => {
+      clearIdleTimers();
+      if (runTimerRef.current) clearTimeout(runTimerRef.current);
+      if (heartTimerRef.current) clearTimeout(heartTimerRef.current);
+    };
+  }, [enterIdle, clearIdleTimers]);
+
+  // Mouse interactions
+  useEffect(() => {
+    const onMouseMove = (e: MouseEvent) => {
+      mouseRef.current = { x: e.clientX, y: e.clientY };
+      const { action, position } = stateRef.current;
+
+      if (action === 'SLEEP') {
+        setState((prev) => ({ ...prev, action: 'IDLE', showZzz: false }));
+        enterIdle();
+        return;
+      }
+
+      const catCx = position.x + CAT_SIZE / 2;
+      const catCy = position.y + CAT_SIZE / 2;
+      const dist = Math.hypot(e.clientX - catCx, e.clientY - catCy);
+
+      if (dist < CHASE_TRIGGER_DIST && (action === 'IDLE' || action === 'WALK')) {
+        clearIdleTimers();
+        const direction: Direction = position.x + CAT_SIZE / 2 < e.clientX ? 'LEFT' : 'RIGHT';
+        setState((prev) => ({ ...prev, action: 'CHASE', direction }));
+      } else if (action === 'CHASE' && dist >= CHASE_TRIGGER_DIST) {
+        setState((prev) => ({ ...prev, action: 'IDLE', target: null }));
+        enterIdle();
+      }
+    };
+
+    window.addEventListener('mousemove', onMouseMove);
+    return () => window.removeEventListener('mousemove', onMouseMove);
+  }, [enterIdle, clearIdleTimers]);
+
+  const handleCatClick = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    const { action, position } = stateRef.current;
+    if (action === 'SLEEP') return;
+
+    clearIdleTimers();
+    if (runTimerRef.current) clearTimeout(runTimerRef.current);
+    if (heartTimerRef.current) clearTimeout(heartTimerRef.current);
+
+    const direction: Direction = position.x + CAT_SIZE / 2 < e.clientX ? 'LEFT' : 'RIGHT';
+    setState((prev) => ({ ...prev, action: 'RUN', showHeart: true, direction, target: randomTarget() }));
+
+    heartTimerRef.current = setTimeout(() => {
+      setState((prev) => ({ ...prev, showHeart: false }));
+    }, 800);
+
+    runTimerRef.current = setTimeout(() => {
+      setState((prev) => ({ ...prev, action: 'WALK', target: randomTarget() }));
+    }, STATE_TIMEOUTS.RUN_TO_WALK);
+  }, [clearIdleTimers]);
+
+  // RAF movement loop
+  useEffect(() => {
+    const loop = (timestamp: number) => {
+      if (!lastTimeRef.current) lastTimeRef.current = timestamp;
+      const dt = Math.min((timestamp - lastTimeRef.current) / 1000, 0.1);
+      lastTimeRef.current = timestamp;
+
+      if (!isDraggingRef.current) {
+        setState((prev) => {
+          const { action, position, target } = prev;
+          const speed = BASE_SPEED[action] * settingsRef.current.speedMultiplier;
+
+          if (speed === 0) return prev;
+
+          let effectiveTarget = target;
+
+          if (action === 'CHASE') {
+            const mouse = mouseRef.current;
+            const dx = position.x + CAT_SIZE / 2 - mouse.x;
+            const dy = position.y + CAT_SIZE / 2 - mouse.y;
+            const len = Math.hypot(dx, dy) || 1;
+            effectiveTarget = clampPos(
+              position.x + (dx / len) * speed * dt * 5,
+              position.y + (dy / len) * speed * dt * 5,
+            );
+          }
+
+          if (!effectiveTarget) return prev;
+
+          const dx = effectiveTarget.x - position.x;
+          const dy = effectiveTarget.y - position.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (action === 'CHASE') {
+            const newPos = clampPos(effectiveTarget.x, effectiveTarget.y);
+            const direction: Direction = dx < 0 ? 'LEFT' : 'RIGHT';
+            return { ...prev, position: newPos, direction };
+          }
+
+          if (dist < 2) {
+            if (action === 'WALK' || action === 'RUN') {
+              return { ...prev, action: 'IDLE', target: null };
+            }
+            return prev;
+          }
+
+          const step = Math.min(speed * dt, dist);
+          const newPos = clampPos(
+            position.x + (dx / dist) * step,
+            position.y + (dy / dist) * step,
+          );
+          const direction: Direction = dx > 0 ? 'RIGHT' : 'LEFT';
+          return { ...prev, position: newPos, direction };
+        });
+      }
+
+      rafRef.current = requestAnimationFrame(loop);
+    };
+
+    rafRef.current = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(rafRef.current);
+  }, []);
+
+  // When action transitions to IDLE via RAF (reached destination), start timers
+  useEffect(() => {
+    if (state.action === 'IDLE') {
+      enterIdle();
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.action]);
+
+  const setPosition = useCallback((pos: Position) => {
+    setState((prev) => ({ ...prev, position: clampPos(pos.x, pos.y) }));
+  }, []);
+
+  const setAction = useCallback((action: CatAction) => {
+    setState((prev) => ({ ...prev, action }));
+    if (action === 'IDLE') enterIdle();
+  }, [enterIdle]);
+
+  return {
+    action: state.action,
+    position: state.position,
+    direction: state.direction,
+    showZzz: state.showZzz,
+    showHeart: state.showHeart,
+    handleCatClick,
+    isDraggingRef,
+    setPosition,
+    setAction,
+  };
+}
