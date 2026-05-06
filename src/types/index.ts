@@ -27,17 +27,17 @@ export const DEFAULT_SETTINGS: CatSettings = {
 
 export const BASE_SPEED: Record<CatAction, number> = {
   IDLE: 0,
-  WALK: 80,
+  WALK: 60,
   SLEEP: 0,
   CHASE: 160,
   RUN: 240,
 };
 
-export const WALL_MARGIN = 60;
-export const CHASE_TRIGGER_DIST = 150;
-export const FOLLOW_TRIGGER_DIST = 350;
-export const FOLLOW_SPEED = 70;
-export const CAT_SIZE = 80;
+export const WALL_MARGIN = 20;
+export const CHASE_TRIGGER_DIST = 100;
+export const FOLLOW_TRIGGER_DIST = 450;
+export const FOLLOW_SPEED = 60;
+export const CAT_SIZE = 60;
 
 export const STATE_TIMEOUTS = {
   IDLE_TO_WALK_MIN: 3000,
