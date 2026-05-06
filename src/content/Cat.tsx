@@ -1,14 +1,13 @@
 import React, { useCallback } from 'react';
 import { useCatBehavior } from './useCatBehavior';
 import { useDrag } from './useDrag';
-import type { CatSettings, CatVariant } from '../types';
+import { useSpriteAnimation } from './useSpriteAnimation';
+import type { CatSettings } from '../types';
 import './cat.css';
 
-const CAT_ASSETS: Record<CatVariant, string> = {
-  CALICO: chrome.runtime.getURL('assets/cats/calico_cat.png'),
-  BLACK: chrome.runtime.getURL('assets/cats/black_cat.png'),
-  GRAY: chrome.runtime.getURL('assets/cats/gray_cat.png'),
-};
+const SPRITE_URL = chrome.runtime.getURL('assets/cats/calico_sprite.png');
+const COLS = 4;
+const ROWS = 2;
 
 interface CatProps {
   settings: CatSettings;
@@ -36,8 +35,7 @@ export const Cat: React.FC<CatProps> = ({ settings }) => {
   );
 
   const { handleMouseDown } = useDrag({ onDragEnd, isDraggingRef });
-
-  const imgSrc = CAT_ASSETS[settings.variant];
+  const { posX, posY } = useSpriteAnimation(action, direction, COLS, ROWS);
 
   return (
     <div
@@ -46,14 +44,14 @@ export const Cat: React.FC<CatProps> = ({ settings }) => {
       onMouseDown={(e) => handleMouseDown(e, position)}
       onClick={handleCatClick}
     >
-      <div className={`wrc-flip${direction === 'LEFT' ? ' facing-left' : ''}`}>
-        <img
-          className={`wrc-image action-${action.toLowerCase()}`}
-          src={imgSrc}
-          alt="cat"
-          draggable={false}
-        />
-      </div>
+      <div
+        className={`wrc-sprite action-${action.toLowerCase()}`}
+        style={{
+          backgroundImage: `url(${SPRITE_URL})`,
+          backgroundSize: `${COLS * 100}% ${ROWS * 100}%`,
+          backgroundPosition: `${posX}% ${posY}%`,
+        }}
+      />
       {showHeart && <span className="wrc-heart">❤️</span>}
       {showZzz && <span className="wrc-zzz">Z z z</span>}
     </div>

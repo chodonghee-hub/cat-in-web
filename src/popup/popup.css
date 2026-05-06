@@ -88,6 +88,16 @@ body {
   color: #e07050;
 }
 
+.variant-card.locked {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.variant-card.locked:hover {
+  transform: none;
+  box-shadow: none;
+}
+
 /* Speed slider */
 .speed-row {
   display: flex;

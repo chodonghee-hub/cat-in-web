@@ -182,7 +182,14 @@ export function useCatBehavior(settings: CatSettings) {
 
           if (dist < 2) {
             if (action === 'WALK' || action === 'RUN') {
-              return { ...prev, action: 'IDLE', target: null };
+              // Overshoot 3px past the target for a natural inertia feel
+              const overshootPos = dist > 0.01
+                ? clampPos(
+                    position.x + (dx / dist) * (dist + 3),
+                    position.y + (dy / dist) * (dist + 3),
+                  )
+                : position;
+              return { ...prev, action: 'IDLE', target: null, position: overshootPos };
             }
             return prev;
           }

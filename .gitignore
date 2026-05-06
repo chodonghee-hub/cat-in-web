@@ -33,6 +33,17 @@ Thumbs.db
 .eslintcache
 .cache/
 .vite/
+*.tsbuildinfo
+
+# Binary media files
+*.mp4
 
 # Test coverage
 coverage/
+
+# Claude
+.claudeignore
+
+# PRD & Workflow
+PRD/
+WorkFlow/

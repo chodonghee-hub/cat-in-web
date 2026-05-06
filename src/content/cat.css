@@ -13,73 +13,33 @@
   cursor: grabbing;
 }
 
-/* Direction flip applied to this wrapper — separate from animation */
-.wrc-flip {
+/* Sprite div — direction baked into sprite row, no CSS flip needed */
+.wrc-sprite {
   width: 80px;
   height: 80px;
-  transform-origin: center bottom;
-}
-
-.wrc-flip.facing-left {
-  transform: scaleX(-1);
-}
-
-.wrc-image {
-  width: 80px;
-  height: 80px;
-  object-fit: contain;
-  display: block;
-  transform-origin: center bottom;
+  background-repeat: no-repeat;
+  image-rendering: auto;
   pointer-events: none;
-  -webkit-user-drag: none;
 }
 
-/* --- Action animations --- */
-.wrc-image.action-idle {
+/* IDLE/SLEEP: subtle CSS effect on top of static sprite frame */
+.wrc-sprite.action-idle {
   animation: wrc-idle-breathe 2s ease-in-out infinite;
 }
 
-.wrc-image.action-walk {
-  animation: wrc-walk-bob 0.4s ease-in-out infinite;
-}
-
-.wrc-image.action-sleep {
+.wrc-sprite.action-sleep {
   animation: wrc-sleep-tilt 3s ease-in-out infinite;
-}
-
-.wrc-image.action-chase {
-  animation: wrc-chase-lean 0.3s ease-in-out infinite;
-}
-
-.wrc-image.action-run {
-  animation: wrc-run-dash 0.2s ease-in-out infinite;
 }
 
 /* --- Keyframes --- */
 @keyframes wrc-idle-breathe {
   0%, 100% { transform: scaleY(1) translateY(0px); }
-  50%       { transform: scaleY(0.95) translateY(3px); }
-}
-
-@keyframes wrc-walk-bob {
-  0%, 100% { transform: translateY(0px) rotate(-2deg); }
-  25%       { transform: translateY(-8px) rotate(2deg); }
-  75%       { transform: translateY(-4px) rotate(-1deg); }
+  50%       { transform: scaleY(0.95) translateY(2px); }
 }
 
 @keyframes wrc-sleep-tilt {
   0%, 100% { transform: rotate(-12deg) translateY(4px); }
   50%       { transform: rotate(-16deg) translateY(7px); }
-}
-
-@keyframes wrc-chase-lean {
-  0%, 100% { transform: rotate(-10deg) scaleX(1.08); }
-  50%       { transform: rotate(-7deg) scaleX(1.12); }
-}
-
-@keyframes wrc-run-dash {
-  0%, 100% { transform: rotate(-18deg) scaleX(1.14) translateY(0px); }
-  50%       { transform: rotate(-13deg) scaleX(1.20) translateY(-7px); }
 }
 
 /* --- Effects --- */

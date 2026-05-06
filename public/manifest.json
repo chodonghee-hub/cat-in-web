@@ -7,9 +7,9 @@
   "action": {
     "default_popup": "popup.html",
     "default_icon": {
-      "16": "assets/cats/calico_cat.png",
-      "48": "assets/cats/calico_cat.png",
-      "128": "assets/cats/calico_cat.png"
+      "16": "assets/cats/black_cat.png",
+      "48": "assets/cats/black_cat.png",
+      "128": "assets/cats/black_cat.png"
     }
   },
   "content_scripts": [
@@ -22,7 +22,7 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["assets/cats/*.png"],
+      "resources": ["assets/cats/*.png", "assets/cats/*.mp4", "assets/cats/*.webp", "assets/cats/*.apng"],
       "matches": ["<all_urls>"]
     }
   ]
