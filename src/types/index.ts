@@ -4,6 +4,8 @@ export type CatAction = 'IDLE' | 'WALK' | 'SLEEP' | 'CHASE' | 'RUN';
 
 export type Direction = 'LEFT' | 'RIGHT';
 
+export type CatMode = 'flee' | 'follow';
+
 export interface Position {
   x: number;
   y: number;
@@ -13,12 +15,14 @@ export interface CatSettings {
   variant: CatVariant;
   speedMultiplier: number;
   enabled: boolean;
+  catMode: CatMode;
 }
 
 export const DEFAULT_SETTINGS: CatSettings = {
   variant: 'CALICO',
   speedMultiplier: 1.0,
   enabled: true,
+  catMode: 'flee',
 };
 
 export const BASE_SPEED: Record<CatAction, number> = {
@@ -31,6 +35,8 @@ export const BASE_SPEED: Record<CatAction, number> = {
 
 export const WALL_MARGIN = 60;
 export const CHASE_TRIGGER_DIST = 150;
+export const FOLLOW_TRIGGER_DIST = 350;
+export const FOLLOW_SPEED = 70;
 export const CAT_SIZE = 80;
 
 export const STATE_TIMEOUTS = {
