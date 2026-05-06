@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import type { CatAction, Direction, Position, CatSettings } from '../types';
-import { BASE_SPEED, WALL_MARGIN, CHASE_TRIGGER_DIST, CAT_SIZE, STATE_TIMEOUTS } from '../types';
+import type { CatAction, Direction, Position, CatSettings, CatMode } from '../types';
+import { BASE_SPEED, WALL_MARGIN, CHASE_TRIGGER_DIST, FOLLOW_TRIGGER_DIST, FOLLOW_SPEED, CAT_SIZE, STATE_TIMEOUTS } from '../types';
 
 interface BehaviorState {
   action: CatAction;
@@ -105,12 +105,16 @@ export function useCatBehavior(settings: CatSettings) {
       const catCx = position.x + CAT_SIZE / 2;
       const catCy = position.y + CAT_SIZE / 2;
       const dist = Math.hypot(e.clientX - catCx, e.clientY - catCy);
+      const catMode: CatMode = settingsRef.current.catMode;
+      const triggerDist = catMode === 'follow' ? FOLLOW_TRIGGER_DIST : CHASE_TRIGGER_DIST;
 
-      if (dist < CHASE_TRIGGER_DIST && (action === 'IDLE' || action === 'WALK')) {
+      if (dist < triggerDist && (action === 'IDLE' || action === 'WALK')) {
         clearIdleTimers();
-        const direction: Direction = position.x + CAT_SIZE / 2 < e.clientX ? 'LEFT' : 'RIGHT';
+        const direction: Direction = catMode === 'follow'
+          ? (catCx < e.clientX ? 'RIGHT' : 'LEFT')
+          : (catCx < e.clientX ? 'LEFT' : 'RIGHT');
         setState((prev) => ({ ...prev, action: 'CHASE', direction }));
-      } else if (action === 'CHASE' && dist >= CHASE_TRIGGER_DIST) {
+      } else if (action === 'CHASE' && dist >= triggerDist) {
         setState((prev) => ({ ...prev, action: 'IDLE', target: null }));
         enterIdle();
       }
@@ -159,12 +163,23 @@ export function useCatBehavior(settings: CatSettings) {
 
           if (action === 'CHASE') {
             const mouse = mouseRef.current;
-            const dx = position.x + CAT_SIZE / 2 - mouse.x;
-            const dy = position.y + CAT_SIZE / 2 - mouse.y;
+            const catMode: CatMode = settingsRef.current.catMode;
+            const catCx = position.x + CAT_SIZE / 2;
+            const catCy = position.y + CAT_SIZE / 2;
+            const distToMouse = Math.hypot(mouse.x - catCx, mouse.y - catCy);
+            if (catMode === 'follow' && distToMouse < 20) {
+              return prev;
+            }
+            const chaseSpeed = catMode === 'follow'
+              ? FOLLOW_SPEED * settingsRef.current.speedMultiplier
+              : speed;
+            const sign = catMode === 'follow' ? 1 : -1;
+            const dx = sign * (mouse.x - catCx);
+            const dy = sign * (mouse.y - catCy);
             const len = Math.hypot(dx, dy) || 1;
             effectiveTarget = clampPos(
-              position.x + (dx / len) * speed * dt * 5,
-              position.y + (dy / len) * speed * dt * 5,
+              position.x + (dx / len) * chaseSpeed * dt * 5,
+              position.y + (dy / len) * chaseSpeed * dt * 5,
             );
           }
 

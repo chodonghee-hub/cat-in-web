@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import type { CatSettings, CatVariant } from '../types';
+import type { CatSettings, CatVariant, CatMode } from '../types';
 import { DEFAULT_SETTINGS } from '../types';
 
 export function useChromeStorage() {
@@ -14,6 +14,7 @@ export function useChromeStorage() {
           variant: (result.variant as CatVariant) ?? DEFAULT_SETTINGS.variant,
           speedMultiplier: (result.speedMultiplier as number) ?? DEFAULT_SETTINGS.speedMultiplier,
           enabled: (result.enabled as boolean) ?? DEFAULT_SETTINGS.enabled,
+          catMode: (result.catMode as CatMode) ?? DEFAULT_SETTINGS.catMode,
         });
         setLoading(false);
       },
@@ -27,6 +28,7 @@ export function useChromeStorage() {
         if (changes.variant) next.variant = changes.variant.newValue as CatVariant;
         if (changes.speedMultiplier) next.speedMultiplier = changes.speedMultiplier.newValue as number;
         if ('enabled' in changes) next.enabled = changes.enabled.newValue as boolean;
+        if (changes.catMode) next.catMode = changes.catMode.newValue as CatMode;
         return next;
       });
     };
