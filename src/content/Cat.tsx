@@ -35,12 +35,12 @@ export const Cat: React.FC<CatProps> = ({ settings }) => {
   );
 
   const { handleMouseDown } = useDrag({ onDragEnd, isDraggingRef });
-  const { posX, posY } = useSpriteAnimation(action, direction, COLS, ROWS);
+  const { posX, posY } = useSpriteAnimation(action, COLS, ROWS);
 
   return (
     <div
       className="wrc-wrapper"
-      style={{ left: position.x, top: position.y }}
+      style={{ left: position.x, top: position.y, transform: direction === 'LEFT' ? 'scaleX(-1)' : undefined }}
       onMouseDown={(e) => handleMouseDown(e, position)}
       onClick={handleCatClick}
     >

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import type { CatAction, Direction } from '../types';
+import type { CatAction } from '../types';
 
 const FPS_BY_ACTION: Record<CatAction, number> = {
   IDLE: 0,
@@ -11,12 +11,11 @@ const FPS_BY_ACTION: Record<CatAction, number> = {
 
 export function useSpriteAnimation(
   action: CatAction,
-  direction: Direction,
   cols = 4,
   rows = 2,
 ) {
   const [frame, setFrame] = useState(0);
-  const row = direction === 'RIGHT' ? 0 : 1;
+  const row = 0;
 
   useEffect(() => {
     const fps = FPS_BY_ACTION[action] ?? 8;
