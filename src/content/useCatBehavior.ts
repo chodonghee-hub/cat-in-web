@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import type { CatAction, Direction, Position, CatSettings, CatMode } from '../types';
-import { BASE_SPEED, WALL_MARGIN, FLEE_TRIGGER_DIST, FLEE_STOP_DIST, FLEE_SPEED, FLEE_DIR_LERP, FOLLOW_TRIGGER_DIST, FOLLOW_SPEED, CAT_SIZE, STATE_TIMEOUTS } from '../types';
+import { BASE_SPEED, WALL_MARGIN, FLEE_TRIGGER_DIST, FLEE_STOP_DIST, FLEE_SPEED, FLEE_DIR_LERP, FOLLOW_TRIGGER_DIST, FOLLOW_SPEED, CAT_SIZE, STATE_TIMEOUTS, AT_CURSOR_EXIT_DIST } from '../types';
 
 interface BehaviorState {
   action: CatAction;
@@ -103,12 +103,26 @@ export function useCatBehavior(settings: CatSettings) {
         return;
       }
 
+      // catMode가 follow→flee로 바뀌는 동안 AT_CURSOR 상태가 걸려있으면 IDLE로 복귀
+      if (action === 'AT_CURSOR' && settingsRef.current.catMode !== 'follow') {
+        setState((prev) => ({ ...prev, action: 'IDLE' }));
+        enterIdle();
+        return;
+      }
+
       const catCx = position.x + CAT_SIZE / 2;
       const catCy = position.y + CAT_SIZE / 2;
       const dist = Math.hypot(e.clientX - catCx, e.clientY - catCy);
       const catMode: CatMode = settingsRef.current.catMode;
 
       if (catMode === 'follow') {
+        if (action === 'AT_CURSOR') {
+          if (dist > AT_CURSOR_EXIT_DIST) {
+            const direction: Direction = catCx < e.clientX ? 'RIGHT' : 'LEFT';
+            setState((prev) => ({ ...prev, action: 'CHASE', direction }));
+          }
+          return;
+        }
         if (dist < FOLLOW_TRIGGER_DIST && (action === 'IDLE' || action === 'WALK')) {
           clearIdleTimers();
           const direction: Direction = catCx < e.clientX ? 'RIGHT' : 'LEFT';
@@ -179,7 +193,7 @@ export function useCatBehavior(settings: CatSettings) {
 
             if (catMode === 'follow') {
               const distToMouse = Math.hypot(mouse.x - catCx, mouse.y - catCy);
-              if (distToMouse < 20) return prev;
+              if (distToMouse < 20) return { ...prev, action: 'AT_CURSOR' };
               const chaseSpeed = FOLLOW_SPEED * settingsRef.current.speedMultiplier;
               const dx = mouse.x - catCx;
               const dy = mouse.y - catCy;

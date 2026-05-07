@@ -6,9 +6,12 @@ import type { CatSettings } from '../types';
 import './cat.css';
 
 const SPRITE_URL = chrome.runtime.getURL('assets/cats/calico_sprite.png');
+const RUN_SPRITE_URL = chrome.runtime.getURL('assets/cats/calico_run_sprite.png');
+const ARRIVED_URL = chrome.runtime.getURL('assets/cats/calico_arrived.png');
 const PICKUP_URL = chrome.runtime.getURL('assets/cats/calico_pickup.png');
 const COLS = 4;
 const ROWS = 2;
+const RUN_TOTAL_FRAMES = 7;
 
 interface CatProps {
   settings: CatSettings;
@@ -36,22 +39,31 @@ export const Cat: React.FC<CatProps> = ({ settings }) => {
   );
 
   const { handleMouseDown, isDragging } = useDrag({ onDragEnd, onDragMove: setPosition, isDraggingRef });
-  const { posX, posY } = useSpriteAnimation(action, COLS, ROWS);
+
+  const { catMode } = settings;
+  const isRunning = catMode === 'follow' && action === 'CHASE';
+  const { posX, posY } = useSpriteAnimation(action, COLS, ROWS, isRunning ? RUN_TOTAL_FRAMES : COLS);
 
   return (
     <div
       className="wrc-wrapper"
-      style={{ left: position.x, top: position.y, transform: direction === 'LEFT' ? 'scaleX(-1)' : undefined }}
+      style={{
+        left: position.x,
+        top: position.y,
+        transform: action === 'AT_CURSOR' ? undefined : (direction === 'LEFT' ? 'scaleX(-1)' : undefined),
+      }}
       onMouseDown={(e) => handleMouseDown(e, position)}
       onClick={handleCatClick}
     >
       {isDragging ? (
         <img className="wrc-pickup" src={PICKUP_URL} alt="" />
+      ) : action === 'AT_CURSOR' ? (
+        <img className="wrc-arrived" src={ARRIVED_URL} alt="" />
       ) : (
         <div
           className={`wrc-sprite action-${action.toLowerCase()}`}
           style={{
-            backgroundImage: `url(${SPRITE_URL})`,
+            backgroundImage: `url(${isRunning ? RUN_SPRITE_URL : SPRITE_URL})`,
             backgroundSize: `${COLS * 100}% ${ROWS * 100}%`,
             backgroundPosition: `${posX}% ${posY}%`,
           }}
