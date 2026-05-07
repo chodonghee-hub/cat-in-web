@@ -2,6 +2,18 @@
 
 [![Download](https://img.shields.io/github/v/release/chodonghee-hub/cat-in-web?label=다운로드&logo=googlechrome&logoColor=white&color=4285F4)](https://github.com/chodonghee-hub/cat-in-web/releases/latest/download/cat-extension.zip)
 
+## Chrome 확장 프로그램 설치 방법
+
+1. 다운로드 후 압축 해제시 `dist` 폴더 생성, 혹은 `npm run build`로 프로젝트를 빌드합니다.
+2. Chrome 브라우저에서 `chrome://extensions/`로 이동합니다.
+3. 오른쪽 상단의 **개발자 모드**를 활성화합니다.
+4. **압축 해제된 확장 프로그램 로드** 버튼을 클릭합니다.
+5. 빌드된 `dist/` 폴더를 선택합니다.
+6. 설치 완료 후 아무 웹페이지나 방문하면 고양이가 나타납니다.
+7. 브라우저 툴바의 확장 아이콘을 클릭하면 설정 팝업이 열립니다.
+
+---
+
 방문하는 모든 웹페이지에 귀여운 고양이가 살아 움직이는 Chrome 브라우저 확장 프로그램입니다.
 자율 행동, 마우스 반응, 드래그 이동, 다양한 고양이 종류 선택 등 풍부한 인터랙션을 제공합니다.
 
@@ -480,15 +492,3 @@ npm run build
 ```bash
 npm run dev
 ```
-
----
-
-## Chrome 확장 프로그램 설치 방법
-
-1. `npm run build`로 프로젝트를 빌드합니다.
-2. Chrome 브라우저에서 `chrome://extensions/`로 이동합니다.
-3. 오른쪽 상단의 **개발자 모드**를 활성화합니다.
-4. **압축 해제된 확장 프로그램 로드** 버튼을 클릭합니다.
-5. 빌드된 `dist/` 폴더를 선택합니다.
-6. 설치 완료 후 아무 웹페이지나 방문하면 고양이가 나타납니다.
-7. 브라우저 툴바의 확장 아이콘을 클릭하면 설정 팝업이 열립니다.
