@@ -6,6 +6,7 @@ import type { CatSettings } from '../types';
 import './cat.css';
 
 const SPRITE_URL = chrome.runtime.getURL('assets/cats/calico_sprite.png');
+const PICKUP_URL = chrome.runtime.getURL('assets/cats/calico_pickup.png');
 const COLS = 4;
 const ROWS = 2;
 
@@ -34,7 +35,7 @@ export const Cat: React.FC<CatProps> = ({ settings }) => {
     [setPosition, setAction],
   );
 
-  const { handleMouseDown } = useDrag({ onDragEnd, isDraggingRef });
+  const { handleMouseDown, isDragging } = useDrag({ onDragEnd, onDragMove: setPosition, isDraggingRef });
   const { posX, posY } = useSpriteAnimation(action, COLS, ROWS);
 
   return (
@@ -44,14 +45,18 @@ export const Cat: React.FC<CatProps> = ({ settings }) => {
       onMouseDown={(e) => handleMouseDown(e, position)}
       onClick={handleCatClick}
     >
-      <div
-        className={`wrc-sprite action-${action.toLowerCase()}`}
-        style={{
-          backgroundImage: `url(${SPRITE_URL})`,
-          backgroundSize: `${COLS * 100}% ${ROWS * 100}%`,
-          backgroundPosition: `${posX}% ${posY}%`,
-        }}
-      />
+      {isDragging ? (
+        <img className="wrc-pickup" src={PICKUP_URL} alt="" />
+      ) : (
+        <div
+          className={`wrc-sprite action-${action.toLowerCase()}`}
+          style={{
+            backgroundImage: `url(${SPRITE_URL})`,
+            backgroundSize: `${COLS * 100}% ${ROWS * 100}%`,
+            backgroundPosition: `${posX}% ${posY}%`,
+          }}
+        />
+      )}
       {showHeart && <span className="wrc-heart">❤️</span>}
       {showZzz && <span className="wrc-zzz">Z z z</span>}
     </div>
