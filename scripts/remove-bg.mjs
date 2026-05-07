@@ -14,6 +14,10 @@ const SPRITES = [
   { file: 'black_cat.png',         normalize: false },
   { file: 'calico_pickup.png',     normalize: false },
   { file: 'calico_arrived.png',    normalize: false },
+  { file: 'black_sprite.png',      normalize: false },
+  { file: 'black_run_sprite.png',  normalize: false },
+  { file: 'black_pickup.png',      normalize: false },
+  { file: 'black_arrived.png',     normalize: false },
 ];
 
 async function removeBg(filePath) {
@@ -21,6 +25,12 @@ async function removeBg(filePath) {
   const w = img.bitmap.width;
   const h = img.bitmap.height;
   const data = img.bitmap.data;
+
+  // Corner pixel is already transparent → background already removed, skip
+  if (data[3] === 0) {
+    console.log(`✓ removeBg   ${path.basename(filePath)} (skip — already transparent)`);
+    return;
+  }
 
   const bgR = data[0], bgG = data[1], bgB = data[2];
 

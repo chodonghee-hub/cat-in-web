@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import type { CatAction, Direction, Position, CatSettings, CatMode } from '../types';
 import { BASE_SPEED, WALL_MARGIN, FLEE_TRIGGER_DIST, FLEE_STOP_DIST, FLEE_SPEED, FLEE_DIR_LERP, FOLLOW_TRIGGER_DIST, FOLLOW_SPEED, CAT_SIZE, STATE_TIMEOUTS, AT_CURSOR_EXIT_DIST } from '../types';
 
@@ -18,23 +18,29 @@ function getViewport() {
   };
 }
 
-function clampPos(x: number, y: number): Position {
-  const { w, h } = getViewport();
-  return {
-    x: Math.max(WALL_MARGIN, Math.min(w - WALL_MARGIN - CAT_SIZE, x)),
-    y: Math.max(WALL_MARGIN, Math.min(h - WALL_MARGIN - CAT_SIZE, y)),
+function makeClampPos(catW: number, catH: number) {
+  return function clampPos(x: number, y: number): Position {
+    const { w, h } = getViewport();
+    return {
+      x: Math.max(WALL_MARGIN, Math.min(w - WALL_MARGIN - catW, x)),
+      y: Math.max(WALL_MARGIN, Math.min(h - WALL_MARGIN - catH, y)),
+    };
   };
 }
 
-function randomTarget(): Position {
+function makeRandomTarget(catW: number, catH: number, clampPos: (x: number, y: number) => Position): Position {
   const { w, h } = getViewport();
   return clampPos(
-    WALL_MARGIN + Math.random() * (w - WALL_MARGIN * 2 - CAT_SIZE),
-    WALL_MARGIN + Math.random() * (h - WALL_MARGIN * 2 - CAT_SIZE),
+    WALL_MARGIN + Math.random() * (w - WALL_MARGIN * 2 - catW),
+    WALL_MARGIN + Math.random() * (h - WALL_MARGIN * 2 - catH),
   );
 }
 
-export function useCatBehavior(settings: CatSettings) {
+export function useCatBehavior(settings: CatSettings, catW = CAT_SIZE, catH = CAT_SIZE) {
+  const clampPos = useMemo(() => makeClampPos(catW, catH), [catW, catH]);
+  const clampPosRef = useRef(clampPos);
+  clampPosRef.current = clampPos;
+  const randomTarget = useCallback(() => makeRandomTarget(catW, catH, clampPosRef.current), [catW, catH]);
   const { w, h } = getViewport();
   const [state, setState] = useState<BehaviorState>({
     action: 'IDLE',
@@ -79,7 +85,7 @@ export function useCatBehavior(settings: CatSettings) {
       if (stateRef.current.action !== 'IDLE') return;
       setState((prev) => ({ ...prev, action: 'SLEEP', showZzz: true }));
     }, STATE_TIMEOUTS.IDLE_TO_SLEEP);
-  }, [clearIdleTimers]);
+  }, [clearIdleTimers, randomTarget]);
 
   // Boot
   useEffect(() => {
@@ -167,7 +173,7 @@ export function useCatBehavior(settings: CatSettings) {
     runTimerRef.current = setTimeout(() => {
       setState((prev) => ({ ...prev, action: 'WALK', target: randomTarget() }));
     }, STATE_TIMEOUTS.RUN_TO_WALK);
-  }, [clearIdleTimers]);
+  }, [clearIdleTimers, randomTarget]);
 
   // RAF movement loop
   useEffect(() => {
@@ -178,6 +184,7 @@ export function useCatBehavior(settings: CatSettings) {
 
       if (!isDraggingRef.current) {
         setState((prev) => {
+          const clampPos = clampPosRef.current;
           const { action, position, target } = prev;
           const speed = BASE_SPEED[action] * settingsRef.current.speedMultiplier;
 
@@ -290,7 +297,7 @@ export function useCatBehavior(settings: CatSettings) {
   }, [state.action]);
 
   const setPosition = useCallback((pos: Position) => {
-    setState((prev) => ({ ...prev, position: clampPos(pos.x, pos.y) }));
+    setState((prev) => ({ ...prev, position: clampPosRef.current(pos.x, pos.y) }));
   }, []);
 
   const setAction = useCallback((action: CatAction) => {
