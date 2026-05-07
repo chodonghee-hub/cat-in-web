@@ -13,6 +13,13 @@
   cursor: grabbing;
 }
 
+.wrc-pickup {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
 /* Sprite div — direction baked into sprite row, no CSS flip needed */
 .wrc-sprite {
   width: 80px;

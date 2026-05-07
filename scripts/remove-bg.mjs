@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CATS_DIR = path.resolve(__dirname, '../public/assets/cats');
-const FILES = ['calico_sprite.png', 'calico_cat.png', 'gray_cat.png', 'black_cat.png'];
+const FILES = ['calico_sprite.png', 'calico_cat.png', 'gray_cat.png', 'black_cat.png', 'calico_pickup.png'];
 const TOLERANCE = 40;
 
 async function removeBg(filePath) {
