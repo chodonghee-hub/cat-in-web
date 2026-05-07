@@ -9,7 +9,7 @@ const VARIANTS: { key: CatVariant; label: string; img: string }[] = [
   { key: 'GRAY', label: '회색', img: 'assets/cats/gray_cat.png' },
 ];
 
-const LOCKED_VARIANTS: CatVariant[] = ['BLACK', 'GRAY'];
+const LOCKED_VARIANTS: CatVariant[] = ['GRAY'];
 
 export const Popup: React.FC = () => {
   const { settings, loading, updateSettings } = useChromeStorage();

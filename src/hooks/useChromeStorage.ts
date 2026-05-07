@@ -7,37 +7,48 @@ export function useChromeStorage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    chrome.storage.sync.get(
-      DEFAULT_SETTINGS as unknown as { [key: string]: unknown },
-      (result) => {
-        setSettings({
-          variant: (result.variant as CatVariant) ?? DEFAULT_SETTINGS.variant,
-          speedMultiplier: (result.speedMultiplier as number) ?? DEFAULT_SETTINGS.speedMultiplier,
-          enabled: (result.enabled as boolean) ?? DEFAULT_SETTINGS.enabled,
-          catMode: (result.catMode as CatMode) ?? DEFAULT_SETTINGS.catMode,
-        });
-        setLoading(false);
-      },
-    );
+    try {
+      chrome.storage.sync.get(
+        DEFAULT_SETTINGS as unknown as { [key: string]: unknown },
+        (result) => {
+          if (chrome.runtime.lastError) { setLoading(false); return; }
+          setSettings({
+            variant: (result.variant as CatVariant) ?? DEFAULT_SETTINGS.variant,
+            speedMultiplier: (result.speedMultiplier as number) ?? DEFAULT_SETTINGS.speedMultiplier,
+            enabled: (result.enabled as boolean) ?? DEFAULT_SETTINGS.enabled,
+            catMode: (result.catMode as CatMode) ?? DEFAULT_SETTINGS.catMode,
+          });
+          setLoading(false);
+        },
+      );
+    } catch {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
     const listener = (changes: Record<string, chrome.storage.StorageChange>) => {
-      setSettings((prev) => {
-        const next = { ...prev };
-        if (changes.variant) next.variant = changes.variant.newValue as CatVariant;
-        if (changes.speedMultiplier) next.speedMultiplier = changes.speedMultiplier.newValue as number;
-        if ('enabled' in changes) next.enabled = changes.enabled.newValue as boolean;
-        if (changes.catMode) next.catMode = changes.catMode.newValue as CatMode;
-        return next;
-      });
+      try {
+        setSettings((prev) => {
+          const next = { ...prev };
+          if (changes.variant) next.variant = changes.variant.newValue as CatVariant;
+          if (changes.speedMultiplier) next.speedMultiplier = changes.speedMultiplier.newValue as number;
+          if ('enabled' in changes) next.enabled = changes.enabled.newValue as boolean;
+          if (changes.catMode) next.catMode = changes.catMode.newValue as CatMode;
+          return next;
+        });
+      } catch { /* context invalidated — ignore */ }
     };
-    chrome.storage.onChanged.addListener(listener);
-    return () => chrome.storage.onChanged.removeListener(listener);
+    try {
+      chrome.storage.onChanged.addListener(listener);
+      return () => { try { chrome.storage.onChanged.removeListener(listener); } catch { /* ignore */ } };
+    } catch {
+      return () => {};
+    }
   }, []);
 
   const updateSettings = useCallback((partial: Partial<CatSettings>) => {
-    chrome.storage.sync.set(partial as { [key: string]: unknown });
+    try { chrome.storage.sync.set(partial as { [key: string]: unknown }); } catch { /* ignore */ }
     setSettings((prev) => ({ ...prev, ...partial }));
   }, []);
 
