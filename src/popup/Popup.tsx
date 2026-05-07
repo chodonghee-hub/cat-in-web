@@ -1,12 +1,11 @@
 import React from 'react';
 import { useChromeStorage } from '../hooks/useChromeStorage';
-import type { CatVariant } from '../types';
+import type { CatVariant, CatMode } from '../types';
 import './popup.css';
 
 const VARIANTS: { key: CatVariant; label: string; img: string }[] = [
   { key: 'CALICO', label: '삼색', img: 'assets/cats/calico_cat.png' },
   { key: 'BLACK', label: '검정', img: 'assets/cats/black_cat.png' },
-  { key: 'GRAY', label: '회색', img: 'assets/cats/gray_cat.png' },
 ];
 
 export const Popup: React.FC = () => {
@@ -50,6 +49,22 @@ export const Popup: React.FC = () => {
           />
           <span className="speed-icon">🐇</span>
           <span className="speed-value">{settings.speedMultiplier.toFixed(1)}×</span>
+        </div>
+      </div>
+
+      <div className="popup-section">
+        <div className="section-label">행동 모드</div>
+        <div className="mode-group">
+          {([['flee', '😱', '도망 모드'], ['follow', '😺', '쫓아오기']] as [CatMode, string, string][]).map(([mode, icon, label]) => (
+            <button
+              key={mode}
+              className={`mode-btn${settings.catMode === mode ? ' selected' : ''}`}
+              onClick={() => updateSettings({ catMode: mode })}
+            >
+              <span className="mode-icon">{icon}</span>
+              <span>{label}</span>
+            </button>
+          ))}
         </div>
       </div>
 
