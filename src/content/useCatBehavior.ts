@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import type { CatAction, Direction, Position, CatSettings, CatMode } from '../types';
-import { BASE_SPEED, WALL_MARGIN, CHASE_TRIGGER_DIST, FOLLOW_TRIGGER_DIST, FOLLOW_SPEED, CAT_SIZE, STATE_TIMEOUTS } from '../types';
+import { BASE_SPEED, WALL_MARGIN, FLEE_TRIGGER_DIST, FLEE_STOP_DIST, FLEE_SPEED, FLEE_DIR_LERP, FOLLOW_TRIGGER_DIST, FOLLOW_SPEED, CAT_SIZE, STATE_TIMEOUTS } from '../types';
 
 interface BehaviorState {
   action: CatAction;
@@ -55,6 +55,7 @@ export function useCatBehavior(settings: CatSettings) {
   const heartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rafRef = useRef<number>(0);
   const lastTimeRef = useRef<number>(0);
+  const fleeVelRef = useRef<{ vx: number; vy: number }>({ vx: 0, vy: 0 });
 
   useEffect(() => { stateRef.current = state; }, [state]);
   useEffect(() => { settingsRef.current = settings; }, [settings]);
@@ -106,17 +107,26 @@ export function useCatBehavior(settings: CatSettings) {
       const catCy = position.y + CAT_SIZE / 2;
       const dist = Math.hypot(e.clientX - catCx, e.clientY - catCy);
       const catMode: CatMode = settingsRef.current.catMode;
-      const triggerDist = catMode === 'follow' ? FOLLOW_TRIGGER_DIST : CHASE_TRIGGER_DIST;
 
-      if (dist < triggerDist && (action === 'IDLE' || action === 'WALK')) {
-        clearIdleTimers();
-        const direction: Direction = catMode === 'follow'
-          ? (catCx < e.clientX ? 'RIGHT' : 'LEFT')
-          : (catCx < e.clientX ? 'LEFT' : 'RIGHT');
-        setState((prev) => ({ ...prev, action: 'CHASE', direction }));
-      } else if (action === 'CHASE' && dist >= triggerDist) {
-        setState((prev) => ({ ...prev, action: 'IDLE', target: null }));
-        enterIdle();
+      if (catMode === 'follow') {
+        if (dist < FOLLOW_TRIGGER_DIST && (action === 'IDLE' || action === 'WALK')) {
+          clearIdleTimers();
+          const direction: Direction = catCx < e.clientX ? 'RIGHT' : 'LEFT';
+          setState((prev) => ({ ...prev, action: 'CHASE', direction }));
+        } else if (action === 'CHASE' && dist >= FOLLOW_TRIGGER_DIST) {
+          setState((prev) => ({ ...prev, action: 'IDLE', target: null }));
+          enterIdle();
+        }
+      } else {
+        if (dist < FLEE_TRIGGER_DIST && (action === 'IDLE' || action === 'WALK')) {
+          clearIdleTimers();
+          fleeVelRef.current = { vx: 0, vy: 0 };
+          const direction: Direction = catCx < e.clientX ? 'LEFT' : 'RIGHT';
+          setState((prev) => ({ ...prev, action: 'CHASE', direction }));
+        } else if (action === 'CHASE' && dist >= FLEE_STOP_DIST) {
+          setState((prev) => ({ ...prev, action: 'IDLE', target: null }));
+          enterIdle();
+        }
       }
     };
 
@@ -166,21 +176,50 @@ export function useCatBehavior(settings: CatSettings) {
             const catMode: CatMode = settingsRef.current.catMode;
             const catCx = position.x + CAT_SIZE / 2;
             const catCy = position.y + CAT_SIZE / 2;
-            const distToMouse = Math.hypot(mouse.x - catCx, mouse.y - catCy);
-            if (catMode === 'follow' && distToMouse < 20) {
-              return prev;
+
+            if (catMode === 'follow') {
+              const distToMouse = Math.hypot(mouse.x - catCx, mouse.y - catCy);
+              if (distToMouse < 20) return prev;
+              const chaseSpeed = FOLLOW_SPEED * settingsRef.current.speedMultiplier;
+              const dx = mouse.x - catCx;
+              const dy = mouse.y - catCy;
+              const len = Math.hypot(dx, dy) || 1;
+              effectiveTarget = clampPos(
+                position.x + (dx / len) * chaseSpeed * dt,
+                position.y + (dy / len) * chaseSpeed * dt,
+              );
+            } else {
+              const fleeSpeed = FLEE_SPEED * settingsRef.current.speedMultiplier;
+              const rawDx = catCx - mouse.x;
+              const rawDy = catCy - mouse.y;
+              const rawLen = Math.hypot(rawDx, rawDy) || 1;
+              const rawVx = rawDx / rawLen;
+              const rawVy = rawDy / rawLen;
+
+              const prevVel = fleeVelRef.current;
+              const smoothVx = prevVel.vx + (rawVx - prevVel.vx) * FLEE_DIR_LERP;
+              const smoothVy = prevVel.vy + (rawVy - prevVel.vy) * FLEE_DIR_LERP;
+              const smoothLen = Math.hypot(smoothVx, smoothVy) || 1;
+              const normVx = smoothVx / smoothLen;
+              const normVy = smoothVy / smoothLen;
+              fleeVelRef.current = { vx: normVx, vy: normVy };
+
+              const rawTargetX = position.x + normVx * fleeSpeed * dt;
+              const rawTargetY = position.y + normVy * fleeSpeed * dt;
+              const clamped = clampPos(rawTargetX, rawTargetY);
+              const blockedX = Math.abs(clamped.x - rawTargetX) > 0.01;
+              const blockedY = Math.abs(clamped.y - rawTargetY) > 0.01;
+
+              if (blockedX && !blockedY) {
+                fleeVelRef.current.vx = 0;
+                effectiveTarget = clampPos(position.x, rawTargetY);
+              } else if (blockedY && !blockedX) {
+                fleeVelRef.current.vy = 0;
+                effectiveTarget = clampPos(rawTargetX, position.y);
+              } else {
+                effectiveTarget = clamped;
+              }
             }
-            const chaseSpeed = catMode === 'follow'
-              ? FOLLOW_SPEED * settingsRef.current.speedMultiplier
-              : speed;
-            const sign = catMode === 'follow' ? 1 : -1;
-            const dx = sign * (mouse.x - catCx);
-            const dy = sign * (mouse.y - catCy);
-            const len = Math.hypot(dx, dy) || 1;
-            effectiveTarget = clampPos(
-              position.x + (dx / len) * chaseSpeed * dt * 5,
-              position.y + (dy / len) * chaseSpeed * dt * 5,
-            );
           }
 
           if (!effectiveTarget) return prev;
@@ -191,7 +230,9 @@ export function useCatBehavior(settings: CatSettings) {
 
           if (action === 'CHASE') {
             const newPos = clampPos(effectiveTarget.x, effectiveTarget.y);
-            const direction: Direction = dx < 0 ? 'LEFT' : 'RIGHT';
+            const direction: Direction = settingsRef.current.catMode === 'flee'
+              ? (fleeVelRef.current.vx >= 0 ? 'RIGHT' : 'LEFT')
+              : (mouseRef.current.x >= (position.x + CAT_SIZE / 2) ? 'RIGHT' : 'LEFT');
             return { ...prev, position: newPos, direction };
           }
 

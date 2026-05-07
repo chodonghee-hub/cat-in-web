@@ -34,9 +34,12 @@ export const BASE_SPEED: Record<CatAction, number> = {
 };
 
 export const WALL_MARGIN = 20;
-export const CHASE_TRIGGER_DIST = 100;
 export const FOLLOW_TRIGGER_DIST = 450;
 export const FOLLOW_SPEED = 60;
+export const FLEE_TRIGGER_DIST = 100;
+export const FLEE_STOP_DIST = 200;
+export const FLEE_SPEED = 120;
+export const FLEE_DIR_LERP = 0.18;
 export const CAT_SIZE = 60;
 
 export const STATE_TIMEOUTS = {
