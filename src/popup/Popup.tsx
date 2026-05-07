@@ -6,10 +6,7 @@ import './popup.css';
 const VARIANTS: { key: CatVariant; label: string; img: string }[] = [
   { key: 'CALICO', label: '삼색', img: 'assets/cats/calico_cat.png' },
   { key: 'BLACK', label: '검정', img: 'assets/cats/black_cat.png' },
-  { key: 'GRAY', label: '회색', img: 'assets/cats/gray_cat.png' },
 ];
-
-const LOCKED_VARIANTS: CatVariant[] = ['GRAY'];
 
 export const Popup: React.FC = () => {
   const { settings, loading, updateSettings } = useChromeStorage();
@@ -25,25 +22,16 @@ export const Popup: React.FC = () => {
       <div className="popup-section">
         <div className="section-label">고양이 종류</div>
         <div className="variant-grid">
-          {VARIANTS.map(({ key, label, img }) => {
-            const isLocked = LOCKED_VARIANTS.includes(key);
-            return (
-              <button
-                key={key}
-                className={`variant-card${settings.variant === key ? ' selected' : ''}${isLocked ? ' locked' : ''}`}
-                onClick={() => {
-                  if (isLocked) {
-                    alert('현재는 선택할 수 없습니다.');
-                    return;
-                  }
-                  updateSettings({ variant: key });
-                }}
-              >
-                <img src={img} alt={label} />
-                <span>{label}</span>
-              </button>
-            );
-          })}
+          {VARIANTS.map(({ key, label, img }) => (
+            <button
+              key={key}
+              className={`variant-card${settings.variant === key ? ' selected' : ''}`}
+              onClick={() => updateSettings({ variant: key })}
+            >
+              <img src={img} alt={label} />
+              <span>{label}</span>
+            </button>
+          ))}
         </div>
       </div>
 
