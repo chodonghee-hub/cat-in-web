@@ -7,15 +7,16 @@ const FPS_BY_ACTION: Record<CatAction, number> = {
   SLEEP: 0,
   CHASE: 12,
   RUN: 12,
+  AT_CURSOR: 0,
 };
 
 export function useSpriteAnimation(
   action: CatAction,
   cols = 4,
   rows = 2,
+  totalFrames = cols,
 ) {
   const [frame, setFrame] = useState(0);
-  const row = 0;
 
   useEffect(() => {
     const fps = FPS_BY_ACTION[action] ?? 8;
@@ -24,12 +25,14 @@ export function useSpriteAnimation(
       return;
     }
     const id = setInterval(() => {
-      setFrame((f) => (f + 1) % cols);
+      setFrame((f) => (f + 1) % totalFrames);
     }, 1000 / fps);
     return () => clearInterval(id);
-  }, [action, cols]);
+  }, [action, cols, totalFrames]);
 
-  const posX = cols > 1 ? (frame / (cols - 1)) * 100 : 0;
+  const col = frame % cols;
+  const row = Math.floor(frame / cols);
+  const posX = cols > 1 ? (col / (cols - 1)) * 100 : 0;
   const posY = rows > 1 ? (row / (rows - 1)) * 100 : 0;
 
   return { posX, posY };

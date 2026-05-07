@@ -82,3 +82,10 @@
   70%  { opacity: 1; transform: translateY(-12px) scale(1.1); }
   100% { opacity: 0; transform: translateY(-18px) scale(0.9); }
 }
+
+.wrc-arrived {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  pointer-events: none;
+}

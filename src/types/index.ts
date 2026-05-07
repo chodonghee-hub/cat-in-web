@@ -1,6 +1,6 @@
 export type CatVariant = 'CALICO' | 'BLACK' | 'GRAY';
 
-export type CatAction = 'IDLE' | 'WALK' | 'SLEEP' | 'CHASE' | 'RUN';
+export type CatAction = 'IDLE' | 'WALK' | 'SLEEP' | 'CHASE' | 'RUN' | 'AT_CURSOR';
 
 export type Direction = 'LEFT' | 'RIGHT';
 
@@ -31,16 +31,18 @@ export const BASE_SPEED: Record<CatAction, number> = {
   SLEEP: 0,
   CHASE: 160,
   RUN: 240,
+  AT_CURSOR: 0,
 };
 
 export const WALL_MARGIN = 20;
 export const FOLLOW_TRIGGER_DIST = 450;
-export const FOLLOW_SPEED = 60;
+export const FOLLOW_SPEED = 240;
 export const FLEE_TRIGGER_DIST = 100;
 export const FLEE_STOP_DIST = 200;
 export const FLEE_SPEED = 120;
 export const FLEE_DIR_LERP = 0.18;
 export const CAT_SIZE = 60;
+export const AT_CURSOR_EXIT_DIST = 60;
 
 export const STATE_TIMEOUTS = {
   IDLE_TO_WALK_MIN: 3000,
