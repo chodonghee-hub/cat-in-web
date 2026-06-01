@@ -1,4 +1,4 @@
-# Cat in Web - 브라우저 고양이 확장 프로그램
+# 🐱 Cat in Web - 브라우저 고양이 확장 프로그램
 
 [![Download](https://img.shields.io/github/v/release/chodonghee-hub/cat-in-web?label=다운로드&logo=googlechrome&logoColor=white&color=4285F4)](https://github.com/chodonghee-hub/cat-in-web/releases/latest/download/cat-extension.zip)
 
@@ -16,6 +16,10 @@
 
 방문하는 모든 웹페이지에 귀여운 고양이가 살아 움직이는 Chrome 브라우저 확장 프로그램입니다.
 자율 행동, 마우스 반응, 드래그 이동, 다양한 고양이 종류 선택 등 풍부한 인터랙션을 제공합니다.
+
+<div align='center'>
+  <img width="139" height="127" alt="image" src="https://github.com/user-attachments/assets/70004e58-9261-451d-9057-ca8b5bccda48" />
+</div>
 
 ---
 
@@ -40,20 +44,42 @@
 
 ---
 
+
 ## 주요 기능
 
 ### 자율 행동 AI
+
+> 자율 행동 영상
+<img width="894" height="272" alt="고양이 확장 프로그램 움직임" src="https://github.com/user-attachments/assets/dcca46f8-3157-4ac9-bfe3-033ecb3838dc" muted/>
+
 고양이는 별도의 조작 없이 페이지 위를 스스로 돌아다닙니다. IDLE → WALK → IDLE → SLEEP으로 이어지는 상태 기계(State Machine) 구조로 각 상태가 자연스럽게 전환되며, 오래 가만히 있으면 잠들고 마우스를 움직이면 깨어납니다.
+
+<div align='center'>
+  <img width="250" height="390" alt="image" src="https://github.com/user-attachments/assets/a4d9029b-f2de-4996-a2e6-ef678c225de0" />
+</div>
 
 ### 마우스 반응 (Follow / Flee 모드)
 - **Follow(쫓아오기) 모드**: 마우스가 450px 이내로 다가오면 고양이가 쫓아옵니다. 커서에 20px 이내로 도달하면 `AT_CURSOR` 상태가 되어 행복한 표정으로 앉습니다.
 - **Flee(도망) 모드**: 마우스가 100px 이내로 다가오면 고양이가 반대 방향으로 도망칩니다. 200px 이상 멀어지면 멈추고 다시 자율 행동을 재개합니다.
 
+> Follow mode 영상
+<div align='center'>
+  <img width="992" height="302" alt="고양이 확장 프로그램 Follow" src="https://github.com/user-attachments/assets/8de9429e-b987-42f9-96b6-9695770c1b9b" />
+</div>
+
 ### 드래그 이동
 고양이를 마우스로 직접 클릭한 채 끌면 원하는 위치로 이동시킬 수 있습니다. 드래그 중에는 "들어올려진" 전용 이미지가 표시되며, 놓는 순간 제자리에서 IDLE 상태로 전환됩니다.
 
+<div align='center'>
+  <img width="128" height="128" alt="calico_pickup" src="https://github.com/user-attachments/assets/d269499b-771e-4d8c-9614-53aead54cfcd" />
+</div>
+
 ### 클릭 반응
 고양이를 클릭하면 클릭 위치의 반대 방향으로 RUN 상태가 되어 도망가며 하트(❤️)를 표시합니다. 800ms 후 하트가 사라지고 1.5초 후 WALK로 전환되어 다시 자율 행동합니다.
+
+<div align='center'>
+  <img width="120" height="185" alt="image" src="https://github.com/user-attachments/assets/6a6de19b-1c2d-4aeb-a325-97d7d9faee08" />
+</div>
 
 ### 고양이 종류 선택
 팝업 UI에서 세 가지 고양이 중 하나를 선택할 수 있습니다.
@@ -91,10 +117,10 @@
 ```
          마우스 움직임
               │
-         ┌────▼────┐   3~8초 후    ┌──────────┐
-         │  IDLE   │──────────────►│   WALK   │
-         │         │◄──────────────│          │
-         └────┬────┘   목적지 도달 └──────────┘
+         ┌────▼────┐   3 ~ 8초 후    ┌──────────┐
+         │  IDLE   │────────────────►│   WALK   │
+         │         │◄────────────────│          │
+         └────┬────┘   목적지 도달    └──────────┘
               │
            15초 후
               │
@@ -404,24 +430,24 @@ Manifest V3는 보안을 위해 엄격한 CSP를 적용합니다.
 ┌─────────────────────────────────────────────────────┐
 │                  Chrome Extension                   │
 │                                                     │
-│  ┌─────────────────┐      ┌────────────────────┐   │
-│  │  Content Script  │      │       Popup        │   │
-│  │  (모든 웹페이지) │      │  (확장 아이콘 클릭) │   │
-│  │                  │      │                    │   │
-│  │  ┌────────────┐ │      │  ┌──────────────┐  │   │
-│  │  │  Cat.tsx   │ │      │  │  Popup.tsx   │  │   │
-│  │  │  (React)   │ │      │  │  (React)     │  │   │
-│  │  └─────┬──────┘ │      │  └──────┬───────┘  │   │
-│  │        │        │      │         │          │   │
-│  │  useCatBehavior │      │  useChromeStorage   │   │
-│  │  useSpriteAnim  │      │  (설정 읽기/쓰기)   │   │
-│  │  useDrag        │      │                    │   │
-│  └────────┼────────┘      └────────┼───────────┘   │
-│           │                        │               │
-│           └───────────┬────────────┘               │
-│                       │                            │
-│              chrome.storage.sync                   │
-│           (설정 영속화 & 탭 간 동기화)              │
+│  ┌─────────────────┐      ┌────────────────────┐    │
+│  │  Content Script │      │       Popup        │    │
+│  │  (모든 웹페이지) │      │  (확장 아이콘 클릭)  │    │
+│  │                 │      │                    │    │
+│  │  ┌────────────┐ │      │  ┌──────────────┐  │    │
+│  │  │  Cat.tsx   │ │      │  │  Popup.tsx   │  │    │
+│  │  │  (React)   │ │      │  │  (React)     │  │    │
+│  │  └─────┬──────┘ │      │  └──────┬───────┘  │    │
+│  │        │        │      │         │          │    │
+│  │  useCatBehavior │      │  useChromeStorage  │    │
+│  │  useSpriteAnim  │      │  (설정 읽기/쓰기)   │    │
+│  │  useDrag        │      │                    │    │
+│  └────────┼────────┘      └────────┼───────────┘    │
+│           │                        │                │
+│           └───────────┬────────────┘                │
+│                       │                             │
+│              chrome.storage.sync                    │
+│           (설정 영속화 & 탭 간 동기화)                │
 └─────────────────────────────────────────────────────┘
 ```
 
