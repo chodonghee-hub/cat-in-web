@@ -230,6 +230,7 @@ chrome.storage.onChanged.addListener((changes) => {
 });
 ```
 
+
 ### requestAnimationFrame 기반 이동 루프
 
 고양이 이동은 `setInterval`이 아닌 `requestAnimationFrame`으로 구현해 브라우저 렌더링 주기에 맞춰 부드러운 애니메이션을 제공합니다.
@@ -242,9 +243,14 @@ const step = Math.min(speed * dt, dist);
 
 `dt`에 0.1초 상한을 두어 탭 전환 등으로 프레임이 오래 쉬었다 재개될 때 고양이가 순간이동하는 현상을 방지합니다.
 
+
 ### CSS 스프라이트 시트 애니메이션
 
 고양이 애니메이션은 스프라이트 시트(4열 × 2행 그리드)를 사용합니다. `background-position`을 프레임 번호에 따라 계산해 JavaScript로 직접 제어합니다.
+
+<div align='center'>
+  <img width="580" height="280" alt="calico_sprite" src="https://github.com/user-attachments/assets/163f8028-a17b-441f-8a30-fcda09d13c94" />
+</div>
 
 ```typescript
 // 현재 프레임의 열/행을 퍼센트 위치로 변환
